@@ -30,7 +30,7 @@ Native packages:
 ```sh
 git clone https://github.com/voldikss/vim-floaterm ~/.vim/pack/plugins/start/vim-floaterm
 git clone https://github.com/vlds1/vim-terminal-tabs ~/.vim/pack/plugins/start/vim-terminal-tabs
-vim -u NONE -c 'packloadall | helptags ALL' -c q
+vim -u NONE -N -c 'packloadall | helptags ALL' -c q
 ```
 
 To turn the plugin off, remove its line and settings: vim-floaterm terminals work as before.
