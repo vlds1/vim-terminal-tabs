@@ -21,7 +21,9 @@ current one highlighted:
 	 term1  term2  term3
 <
 Requires vim-floaterm (https://github.com/voldikss/vim-floaterm) and
-Vim 8.2.1978+ or Neovim 0.5+.
+Vim 8.2.1978+ or Neovim 0.5+. Install vim-floaterm along with this plugin;
+lazy.nvim does it by itself. Without vim-floaterm, a warning is shown at
+startup.
 
 Floating windows have no status line, so the tabs show only with a split
 window: >

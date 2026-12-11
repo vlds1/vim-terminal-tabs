@@ -9,25 +9,33 @@ Tabs for [vim-floaterm](https://github.com/voldikss/vim-floaterm) terminals: the
 ## Requirements
 
 - Vim 8.2.1978+ or Neovim 0.5+
-- vim-floaterm with a split window: `let g:floaterm_wintype = 'split'` (floating windows have no status line)
+- [vim-floaterm](https://github.com/voldikss/vim-floaterm), required: the plugin adds tabs to its terminals. Without it, Vim shows a warning at startup.
+- A split terminal window: `let g:floaterm_wintype = 'split'` (floating windows have no status line)
 
 ## Installation
 
-[vim-plug](https://github.com/junegunn/vim-plug):
+[vim-plug](https://github.com/junegunn/vim-plug), both lines:
 
 ```vim
 Plug 'voldikss/vim-floaterm'
 Plug 'vlds1/vim-terminal-tabs'
 ```
 
+[lazy.nvim](https://github.com/folke/lazy.nvim) installs vim-floaterm by itself:
+
+```lua
+{ "vlds1/vim-terminal-tabs" }
+```
+
 Native packages:
 
 ```sh
+git clone https://github.com/voldikss/vim-floaterm ~/.vim/pack/plugins/start/vim-floaterm
 git clone https://github.com/vlds1/vim-terminal-tabs ~/.vim/pack/plugins/start/vim-terminal-tabs
-vim -u NONE -c 'helptags ~/.vim/pack/plugins/start/vim-terminal-tabs/doc' -c q
+vim -u NONE -c 'packloadall | helptags ALL' -c q
 ```
 
-To turn the plugin off, remove it: terminals work as before.
+To turn the plugin off, remove its line: vim-floaterm terminals work as before.
 
 ## Usage
 

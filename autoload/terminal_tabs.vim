@@ -103,7 +103,7 @@ function! s:has_floaterm() abort
   if exists(':FloatermNew') == 2
     return 1
   endif
-  call s:error('vim-floaterm is not installed')
+  call s:error('requires vim-floaterm, https://github.com/voldikss/vim-floaterm')
   return 0
 endfunction
 

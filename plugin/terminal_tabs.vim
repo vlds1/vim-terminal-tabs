@@ -32,11 +32,26 @@ if index(g:airline_exclude_filetypes, 'floaterm') < 0
   call add(g:airline_exclude_filetypes, 'floaterm')
 endif
 
+function! s:require_floaterm() abort
+  if exists(':FloatermNew') != 2
+    echohl WarningMsg
+    echomsg 'vim-terminal-tabs: requires vim-floaterm, https://github.com/voldikss/vim-floaterm'
+    echohl None
+  endif
+endfunction
+
 augroup terminal_tabs
   autocmd!
   autocmd User FloatermOpen setlocal statusline=%!terminal_tabs#statusline()
   autocmd ColorScheme * call s:highlights()
 augroup END
+
+" Plugins load in any order, so look for vim-floaterm only once Vim has started
+if v:vim_did_enter
+  call s:require_floaterm()
+else
+  autocmd terminal_tabs VimEnter * ++once call s:require_floaterm()
+endif
 
 function! s:map_keys(mode, user, defaults) abort
   let commands = {'new': 'TerminalTabNew', 'close': 'TerminalTabClose', 'next': 'TerminalTabNext', 'prev': 'TerminalTabPrev', 'rename': 'TerminalTabRename'}
