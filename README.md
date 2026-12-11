@@ -2,9 +2,7 @@
 
 Tabs for [vim-floaterm](https://github.com/voldikss/vim-floaterm) terminals: the terminal window's status line lists all terminals, the current one highlighted, and a few mappings create, close and switch them.
 
-```
- term1  term2  term3
-```
+![Three terminal tabs under the code: server, tests and git; the tests tab is shown](assets/terminal-tabs.png)
 
 ## Requirements
 
