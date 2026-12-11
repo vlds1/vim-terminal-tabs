@@ -29,7 +29,7 @@ Floating windows have no status line, so the tabs show only with a split
 window: >
 	let g:floaterm_wintype = 'split'
 <
-The plugin excludes the floaterm filetype from vim-airline. If another
+vim-airline is told to leave the terminal's status line alone. If another
 status-line plugin replaces the terminal's status line, exclude the floaterm
 filetype in that plugin.
 
@@ -102,8 +102,9 @@ g:terminal_tabs_mappings
                                             *g:terminal_tabs_terminal_mappings*
 g:terminal_tabs_terminal_mappings
 	Keys for the same actions in Terminal mode, in the same format, so
-	they work without leaving the terminal. Keys taken here no longer
-	reach the shell. Example with Alt keys: >
+	they work without leaving the terminal. They also work in the
+	terminal window in Normal mode, after CTRL-\ CTRL-N. Keys taken here
+	no longer reach the shell. Example with Alt keys: >
 		let g:terminal_tabs_terminal_mappings = {
 		      \ 'new': '<M-n>', 'close': '<M-x>',
 		      \ 'next': '<M-l>', 'prev': '<M-h>', 'rename': '<M-r>',

@@ -27,11 +27,19 @@ function! s:highlights() abort
 endfunction
 call s:highlights()
 
-" vim-airline would otherwise replace the terminal window's status line with its own
-let g:airline_exclude_filetypes = get(g:, 'airline_exclude_filetypes', [])
-if index(g:airline_exclude_filetypes, 'floaterm') < 0
-  call add(g:airline_exclude_filetypes, 'floaterm')
-endif
+" vim-airline would otherwise take over the terminal's status line: its exclude list checks only the
+" current window. A status line function returning -1 makes airline skip a window; it must run before
+" airline's own terminal extension. airline fills its inactive list from the second name when it loads.
+function! s:airline_skip(builder, context) abort
+  return getbufvar(a:context.bufnr, '&filetype') ==# 'floaterm' ? -1 : 0
+endfunction
+for s:name in ['airline_statusline_funcrefs', 'airline_inactive_statusline_funcrefs', 'airline_inactive_funcrefs']
+  let g:{s:name} = get(g:, s:name, [])
+  if index(g:{s:name}, function('s:airline_skip')) < 0
+    call insert(g:{s:name}, function('s:airline_skip'))
+  endif
+endfor
+unlet s:name
 
 function! s:require_floaterm() abort
   if exists(':FloatermNew') != 2
@@ -44,6 +52,7 @@ endfunction
 augroup terminal_tabs
   autocmd!
   autocmd User FloatermOpen call terminal_tabs#on_open()
+  autocmd User FloatermOpen call s:map_terminal_window()
   autocmd ColorScheme * call s:highlights()
 augroup END
 
@@ -54,14 +63,15 @@ else
   autocmd terminal_tabs VimEnter * ++once call s:require_floaterm()
 endif
 
-function! s:map_keys(mode, user, defaults) abort
+function! s:map_keys(mode, user, defaults, ...) abort
+  let buffer = a:0 && a:1 ? '<buffer>' : ''
   let commands = {'toggle': 'TerminalTabToggle', 'new': 'TerminalTabNew', 'close': 'TerminalTabClose', 'next': 'TerminalTabNext', 'prev': 'TerminalTabPrev', 'rename': 'TerminalTabRename'}
   for [action, command] in items(commands)
     let keys = get(a:user, action, get(a:defaults, action, ''))
     for key in type(keys) == v:t_list ? keys : [keys]
       " Default keys never replace a mapping the user already has
       if !empty(key) && (has_key(a:user, action) || empty(maparg(key, a:mode)))
-        execute a:mode . 'noremap <silent>' key '<Cmd>' . command . '<CR>'
+        execute a:mode . 'noremap <silent>' . buffer key '<Cmd>' . command . '<CR>'
       endif
     endfor
   endfor
@@ -73,3 +83,10 @@ if !get(g:, 'terminal_tabs_no_mappings', 0)
   " No defaults in Terminal mode: any key taken there is lost to the shell
   call s:map_keys('t', get(g:, 'terminal_tabs_terminal_mappings', {}), {})
 endif
+
+" Terminal mode keys also work in the terminal window after leaving Terminal mode (CTRL-\ CTRL-N)
+function! s:map_terminal_window() abort
+  if !get(g:, 'terminal_tabs_no_mappings', 0)
+    call s:map_keys('n', get(g:, 'terminal_tabs_terminal_mappings', {}), {}, 1)
+  endif
+endfunction

@@ -58,7 +58,8 @@ The mappings work in normal mode; in a terminal, press `<C-\><C-n>` first, or se
 " Keys per action: a string, a list, or '' for none; actions left out keep the defaults
 let g:terminal_tabs_mappings = {'toggle': '<C-\>', 'new': ['<Leader>tn', '<F5>'], 'close': ''}
 
-" Keys in terminal mode, same format; none by default, since keys taken there no longer reach the shell
+" Keys inside the terminal (terminal mode, and normal mode in the terminal window); same format;
+" none by default, since keys taken there no longer reach the shell
 let g:terminal_tabs_terminal_mappings = {'toggle': '<C-\>', 'new': '<M-n>', 'close': '<M-x>', 'next': '<M-l>', 'prev': '<M-h>', 'rename': '<M-r>'}
 " Vim only, for terminals that send Alt+key as Esc followed by the key (most do)
 execute "set <M-n>=\en <M-x>=\ex <M-l>=\el <M-h>=\eh <M-r>=\er"
@@ -72,7 +73,7 @@ highlight TerminalTab guifg=#a89984 guibg=#3c3836
 highlight TerminalTabFill guibg=#3c3836
 ```
 
-The plugin excludes the floaterm filetype from vim-airline, which would otherwise replace the tabs. With another status-line plugin, exclude the floaterm filetype there.
+vim-airline is told to leave the terminal's status line alone, which it would otherwise replace with its own. With another status-line plugin, exclude the floaterm filetype there.
 
 Full reference: `:help terminal-tabs`.
 
