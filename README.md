@@ -1,6 +1,6 @@
 # vim-terminal-tabs
 
-Tabs for [vim-floaterm](https://github.com/voldikss/vim-floaterm) terminals: the terminal window's status line lists all terminals, the current one highlighted, and a few mappings create, close and switch them.
+Tabs for [vim-floaterm](https://github.com/voldikss/vim-floaterm) terminals: the terminal window's status line lists all terminals, the current one highlighted, and a few mappings create, close, switch and rename them.
 
 ![Three terminal tabs under the code: server, tests and git; the tests tab is shown](assets/terminal-tabs.png)
 
@@ -37,18 +37,18 @@ To turn the plugin off, remove its line and settings: vim-floaterm terminals wor
 
 ## Usage
 
-| Keys | Command | Action |
-|---|---|---|
-| — | `:[N]TerminalTabToggle` | hide the terminal on screen or show the one shown last; with a count N, terminal `termN` |
-| `<leader>tn` | `:TerminalTabNew` | open a new terminal in place of the visible one |
-| `<leader>tx` | `:TerminalTabClose` | close the current terminal, show the tab next to it in its place |
-| `<leader>tl` | `:TerminalTabNext` | next terminal |
-| `<leader>th` | `:TerminalTabPrev` | previous terminal |
-| `<leader>tr` | `:TerminalTabRename [name]` | rename the terminal on screen; without a name, asks for it |
+| Keys | In the terminal, optional | Command | Action |
+|---|---|---|---|
+| — | — | `:[N]TerminalTabToggle` | hide the terminal on screen or show the one shown last; with a count N, terminal `termN` |
+| `<leader>tn` | `Alt+n` | `:TerminalTabNew` | open a new terminal in place of the visible one |
+| `<leader>tx` | `Alt+x` | `:TerminalTabClose` | close the current terminal, show the tab next to it in its place |
+| `<leader>tl` | `Alt+l` | `:TerminalTabNext` | next terminal |
+| `<leader>th` | `Alt+h` | `:TerminalTabPrev` | previous terminal |
+| `<leader>tr` | `Alt+r` | `:TerminalTabRename [name]` | rename the terminal on screen; without a name, asks for it |
 
-`:TerminalTabToggle` has no default key: map it in place of `:FloatermToggle` (see below). A count picks a terminal by number, `2<C-\>` shows `term2`, and without one the tab you were on comes back. New terminals get the first free name of `term1`, `term2`, ….
+The `<leader>` keys work in normal mode. Inside a terminal, keys go to the shell: leave Terminal mode first (`<C-\><C-n>`), or turn on the Alt keys from the second column, which are off by default (see [Configuration](#configuration)). On macOS, Alt is Option: enable "Use Option as Meta key" in Terminal or "Option key: Esc+" in iTerm2.
 
-The mappings work in normal mode; in a terminal, press `<C-\><C-n>` first, or set keys for terminal mode (see below).
+`:TerminalTabToggle` has no default key: map it in place of `:FloatermToggle` (see below). A count picks a terminal by number, `2<C-\>` shows `term2`, opening it if needed; without a count the tab you were on comes back. New terminals get the first free name of `term1`, `term2`, ….
 
 ## Configuration
 
@@ -61,6 +61,8 @@ let g:terminal_tabs_mappings = {'toggle': '<C-\>', 'new': ['<Leader>tn', '<F5>']
 let g:terminal_tabs_terminal_mappings = {'toggle': '<C-\>', 'new': '<M-n>', 'close': '<M-x>', 'next': '<M-l>', 'prev': '<M-h>', 'rename': '<M-r>'}
 " Vim only, for terminals that send Alt+key as Esc followed by the key (most do)
 execute "set <M-n>=\en <M-x>=\ex <M-l>=\el <M-h>=\eh <M-r>=\er"
+" In Vim, <C-\> taken in the terminal also takes over <C-\><C-n>: leave Terminal mode with another key
+tnoremap <C-n> <C-\><C-n>
 
 " No mappings at all
 let g:terminal_tabs_no_mappings = 1

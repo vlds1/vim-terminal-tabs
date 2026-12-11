@@ -70,7 +70,8 @@ filetype in that plugin.
 3. Mappings                                           *terminal-tabs-mappings*
 
 Normal mode mappings; in a terminal, switch to Normal mode first
-(CTRL-\ CTRL-N).
+(CTRL-\ CTRL-N), or set keys for Terminal mode, such as Alt+n, Alt+x,
+Alt+l, Alt+h and Alt+r, see |g:terminal_tabs_terminal_mappings|.
 
 	<Leader>tn	|:TerminalTabNew|
 	<Leader>tx	|:TerminalTabClose|
@@ -113,6 +114,13 @@ g:terminal_tabs_terminal_mappings
 	Many terminals send Alt+key as Esc followed by the key. Vim then
 	needs to be told about each Alt key (Neovim does not): >
 		execute "set <M-n>=\en <M-x>=\ex <M-l>=\el <M-h>=\eh <M-r>=\er"
+<	On macOS, Alt is Option: enable "Use Option as Meta key" in Terminal
+	or "Option key: Esc+" in iTerm2.
+
+	In Vim, mapping CTRL-\ here also takes over CTRL-\ CTRL-N, which then
+	hides the terminal instead of leaving Terminal mode. Leave it with
+	another key: >
+		tnoremap <C-n> <C-\><C-n>
 <
 	Default: {}
 
