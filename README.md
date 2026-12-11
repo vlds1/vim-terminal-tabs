@@ -35,28 +35,31 @@ git clone https://github.com/vlds1/vim-terminal-tabs ~/.vim/pack/plugins/start/v
 vim -u NONE -c 'packloadall | helptags ALL' -c q
 ```
 
-To turn the plugin off, remove its line: vim-floaterm terminals work as before.
+To turn the plugin off, remove its line and settings: vim-floaterm terminals work as before.
 
 ## Usage
 
 | Keys | Command | Action |
 |---|---|---|
+| — | `:[N]TerminalTabToggle` | hide the terminal on screen or show the one shown last; with a count N, terminal `termN` |
 | `<leader>tn` | `:TerminalTabNew` | open a new terminal in place of the visible one |
-| `<leader>tx` | `:TerminalTabClose` | close the current terminal, show another one in its place |
+| `<leader>tx` | `:TerminalTabClose` | close the current terminal, show the tab next to it in its place |
 | `<leader>tl` | `:TerminalTabNext` | next terminal |
 | `<leader>th` | `:TerminalTabPrev` | previous terminal |
 | `<leader>tr` | `:TerminalTabRename [name]` | rename the terminal on screen; without a name, asks for it |
 
-The mappings work in normal mode; in a terminal, press `<C-\><C-n>` first, or set keys for terminal mode (see below). New terminals get the first free name of `term1`, `term2`, …, so `:FloatermToggle term2` reaches the second one.
+`:TerminalTabToggle` has no default key: map it in place of `:FloatermToggle` (see below). A count picks a terminal by number, `2<C-\>` shows `term2`, and without one the tab you were on comes back. New terminals get the first free name of `term1`, `term2`, ….
+
+The mappings work in normal mode; in a terminal, press `<C-\><C-n>` first, or set keys for terminal mode (see below).
 
 ## Configuration
 
 ```vim
 " Keys per action: a string, a list, or '' for none; actions left out keep the defaults
-let g:terminal_tabs_mappings = {'new': ['<Leader>tn', '<F5>'], 'close': ''}
+let g:terminal_tabs_mappings = {'toggle': '<C-\>', 'new': ['<Leader>tn', '<F5>'], 'close': ''}
 
 " Keys in terminal mode, same format; none by default, since keys taken there no longer reach the shell
-let g:terminal_tabs_terminal_mappings = {'new': '<M-n>', 'close': '<M-x>', 'next': '<M-l>', 'prev': '<M-h>', 'rename': '<M-r>'}
+let g:terminal_tabs_terminal_mappings = {'toggle': '<C-\>', 'new': '<M-n>', 'close': '<M-x>', 'next': '<M-l>', 'prev': '<M-h>', 'rename': '<M-r>'}
 " Vim only, for terminals that send Alt+key as Esc followed by the key (most do)
 execute "set <M-n>=\en <M-x>=\ex <M-l>=\el <M-h>=\eh <M-r>=\er"
 

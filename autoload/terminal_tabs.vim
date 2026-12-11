@@ -2,6 +2,22 @@
 " Maintainer: vlds1 <https://github.com/vlds1/vim-terminal-tabs>
 " License:    MIT
 
+function! terminal_tabs#on_open() abort
+  call s:make_current(bufnr('%'))
+  setlocal statusline=%!terminal_tabs#statusline()
+endfunction
+
+" floaterm adds new terminals right after its current one, but only its own commands move that
+" pointer; make it follow every terminal shown, so that a new tab opens next to the one on screen
+function! s:make_current(bufnr) abort
+  for _ in range(len(floaterm#buflist#gather()))
+    if floaterm#buflist#curr() == a:bufnr
+      return
+    endif
+    call floaterm#buflist#next()
+  endfor
+endfunction
+
 function! terminal_tabs#statusline() abort
   let current = winbufnr(g:statusline_winid)
   let line = ''
@@ -13,7 +29,33 @@ function! terminal_tabs#statusline() abort
   return line . '%#TerminalTabFill#'
 endfunction
 
-" New terminals get the first free name termN, so :FloatermToggle termN reaches them
+" Hide the terminal on screen, or show one: termN for a count N, otherwise the one shown last
+function! terminal_tabs#toggle(count) abort
+  if !s:has_floaterm()
+    return
+  endif
+  let n = a:count > 0 ? a:count : v:count
+  if n > 0
+    let target = floaterm#terminal#get_bufnr('term' . n)
+    if target <= 0
+      call s:hide_shown()
+      execute 'FloatermNew --name=term' . n
+      return
+    endif
+  elseif empty(floaterm#buflist#gather())
+    call terminal_tabs#new()
+    return
+  else
+    let target = s:current()
+  endif
+  if target == bufnr('%')
+    execute target . 'FloatermHide'
+  else
+    call s:show(target)
+  endif
+endfunction
+
+" New terminals get the first free name termN, so a count of N reaches them
 function! terminal_tabs#new() abort
   if !s:has_floaterm()
     return
@@ -23,28 +65,34 @@ function! terminal_tabs#new() abort
   while index(names, 'term' . n) >= 0
     let n += 1
   endwhile
-  call s:hide_current()
+  call s:hide_shown()
   execute 'FloatermNew --name=term' . n
 endfunction
 
-" Close the current terminal; if it was on screen, show another one in its place
+" Close the current terminal; if it was on screen, show its neighbour in its place, like browser tabs
 function! terminal_tabs#close() abort
   if !s:has_floaterm()
     return
   endif
-  let was_visible = &filetype ==# 'floaterm'
-  FloatermKill
-  if was_visible && !empty(floaterm#buflist#gather())
-    FloatermShow
+  let target = s:current()
+  if target <= 0
+    return
+  endif
+  let was_shown = bufwinnr(target) > 0
+  let i = index(floaterm#buflist#gather(), target)
+  execute target . 'FloatermKill'
+  let rest = floaterm#buflist#gather()
+  if was_shown && !empty(rest)
+    call s:show(rest[max([0, min([i, len(rest) - 1])])])
   endif
 endfunction
 
-" Rename the terminal on screen (or the last used one); without a name, ask for it
+" Rename the current terminal; without a name, ask for it
 function! terminal_tabs#rename(name) abort
   if !s:has_floaterm()
     return
   endif
-  let bufnr = s:target()
+  let bufnr = s:current()
   if bufnr <= 0
     call s:error('no terminal to rename')
     return
@@ -68,35 +116,59 @@ function! terminal_tabs#rename(name) abort
   redrawstatus!
 endfunction
 
-function! s:target() abort
-  if &filetype ==# 'floaterm'
-    return bufnr('%')
-  endif
-  let shown = filter(map(range(1, winnr('$')), 'winbufnr(v:val)'), 'getbufvar(v:val, "&filetype") ==# "floaterm"')
-  return empty(shown) ? floaterm#buflist#curr() : shown[0]
-endfunction
-
 function! terminal_tabs#next() abort
-  call s:switch('FloatermNext')
+  call s:step(1)
 endfunction
 
 function! terminal_tabs#prev() abort
-  call s:switch('FloatermPrev')
+  call s:step(-1)
 endfunction
 
-function! s:switch(command) abort
-  if !s:has_floaterm() || len(floaterm#buflist#gather()) < 2
+" Move along the tabs in the order they are shown
+function! s:step(offset) abort
+  if !s:has_floaterm()
     return
   endif
-  call s:hide_current()
-  execute a:command
+  let terminals = floaterm#buflist#gather()
+  if len(terminals) < 2
+    return
+  endif
+  let i = max([0, index(terminals, s:current())])
+  call s:show(terminals[(i + a:offset + len(terminals)) % len(terminals)])
 endfunction
 
-" Hide the visible terminal first so that terminals replace each other instead of stacking
-function! s:hide_current() abort
-  if &filetype ==# 'floaterm'
-    FloatermHide
+" The current terminal: the one on screen, otherwise the one shown last
+function! s:current() abort
+  let shown = s:shown()
+  if shown > 0
+    return shown
   endif
+  return floaterm#buflist#curr()
+endfunction
+
+function! s:shown() abort
+  if &filetype ==# 'floaterm'
+    return bufnr('%')
+  endif
+  let shown = filter(tabpagebuflist(), 'getbufvar(v:val, "&filetype") ==# "floaterm"')
+  return empty(shown) ? -1 : shown[0]
+endfunction
+
+function! s:hide_shown() abort
+  let shown = s:shown()
+  if shown > 0
+    execute shown . 'FloatermHide'
+  endif
+endfunction
+
+" Show a terminal in place of the one on screen, so that terminals never stack
+function! s:show(bufnr) abort
+  if bufwinnr(a:bufnr) > 0
+    execute bufwinnr(a:bufnr) . 'wincmd w'
+    return
+  endif
+  call s:hide_shown()
+  execute a:bufnr . 'FloatermShow'
 endfunction
 
 function! s:has_floaterm() abort

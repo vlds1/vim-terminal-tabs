@@ -36,14 +36,22 @@ filetype in that plugin.
 ==============================================================================
 2. Commands                                           *terminal-tabs-commands*
 
+                                                          *:TerminalTabToggle*
+:[N]TerminalTabToggle	Hide the terminal on screen, or show the one shown
+			last; open term1 if there is none. With [N], or a
+			count typed before a mapped key, show termN instead,
+			opening it if needed. Map it in place of
+			:FloatermToggle; it has no default key, see
+			|g:terminal_tabs_mappings|.
+
                                                              *:TerminalTabNew*
 :TerminalTabNew		Open a new terminal in place of the visible one. It
 			gets the first free name of term1, term2, ..., so
-			`:FloatermToggle term2` reaches the second terminal.
+			`:2TerminalTabToggle` reaches the second terminal.
 
                                                            *:TerminalTabClose*
-:TerminalTabClose	Close the current terminal. If it was on screen,
-			another terminal is shown in its place.
+:TerminalTabClose	Close the current terminal. If it was on screen, the
+			tab next to it is shown in its place.
 
                                                             *:TerminalTabNext*
 :TerminalTabNext	Show the next terminal.
@@ -79,11 +87,12 @@ default; see |g:terminal_tabs_terminal_mappings|.
 
                                                      *g:terminal_tabs_mappings*
 g:terminal_tabs_mappings
-	Keys for the actions "new", "close", "next", "prev" and "rename": a
-	string, a
+	Keys for the actions "toggle", "new", "close", "next", "prev" and
+	"rename": a string, a
 	list of strings for several keys, or an empty string for none. Actions
 	left out keep the default keys. Example: >
 		let g:terminal_tabs_mappings = {
+		      \ 'toggle': '<C-\>',
 		      \ 'new': ['<Leader>tn', '<F5>'],
 		      \ 'close': '',
 		      \ }

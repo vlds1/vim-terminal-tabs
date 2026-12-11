@@ -13,6 +13,7 @@ if !has('patch-8.2.1978') && !has('nvim-0.5')
 endif
 let g:loaded_terminal_tabs = 1
 
+command! -bar -count TerminalTabToggle call terminal_tabs#toggle(<count>)
 command! -bar TerminalTabNew   call terminal_tabs#new()
 command! -bar TerminalTabClose call terminal_tabs#close()
 command! -bar TerminalTabNext  call terminal_tabs#next()
@@ -42,7 +43,7 @@ endfunction
 
 augroup terminal_tabs
   autocmd!
-  autocmd User FloatermOpen setlocal statusline=%!terminal_tabs#statusline()
+  autocmd User FloatermOpen call terminal_tabs#on_open()
   autocmd ColorScheme * call s:highlights()
 augroup END
 
@@ -54,7 +55,7 @@ else
 endif
 
 function! s:map_keys(mode, user, defaults) abort
-  let commands = {'new': 'TerminalTabNew', 'close': 'TerminalTabClose', 'next': 'TerminalTabNext', 'prev': 'TerminalTabPrev', 'rename': 'TerminalTabRename'}
+  let commands = {'toggle': 'TerminalTabToggle', 'new': 'TerminalTabNew', 'close': 'TerminalTabClose', 'next': 'TerminalTabNext', 'prev': 'TerminalTabPrev', 'rename': 'TerminalTabRename'}
   for [action, command] in items(commands)
     let keys = get(a:user, action, get(a:defaults, action, ''))
     for key in type(keys) == v:t_list ? keys : [keys]
