@@ -1,0 +1,57 @@
+" vim-terminal-tabs - tabs for vim-floaterm terminals
+" Maintainer: vlds1 <https://github.com/vlds1/vim-terminal-tabs>
+" License:    MIT
+
+if exists('g:loaded_terminal_tabs') || &compatible
+  finish
+endif
+if !has('patch-8.2.1978') && !has('nvim-0.5')
+  echohl WarningMsg
+  echomsg 'vim-terminal-tabs: requires Vim 8.2.1978+ or Neovim 0.5+'
+  echohl None
+  finish
+endif
+let g:loaded_terminal_tabs = 1
+
+command! -bar TerminalTabNew   call terminal_tabs#new()
+command! -bar TerminalTabClose call terminal_tabs#close()
+command! -bar TerminalTabNext  call terminal_tabs#next()
+command! -bar TerminalTabPrev  call terminal_tabs#prev()
+
+function! s:highlights() abort
+  highlight default link TerminalTabSel  TabLineSel
+  highlight default link TerminalTab     TabLine
+  highlight default link TerminalTabFill TabLineFill
+endfunction
+call s:highlights()
+
+" vim-airline would otherwise replace the terminal window's status line with its own
+let g:airline_exclude_filetypes = get(g:, 'airline_exclude_filetypes', [])
+if index(g:airline_exclude_filetypes, 'floaterm') < 0
+  call add(g:airline_exclude_filetypes, 'floaterm')
+endif
+
+augroup terminal_tabs
+  autocmd!
+  autocmd User FloatermOpen setlocal statusline=%!terminal_tabs#statusline()
+  autocmd ColorScheme * call s:highlights()
+augroup END
+
+function! s:map_keys() abort
+  let commands = {'new': 'TerminalTabNew', 'close': 'TerminalTabClose', 'next': 'TerminalTabNext', 'prev': 'TerminalTabPrev'}
+  let defaults = {'new': '<Leader>tn', 'close': '<Leader>tx', 'next': '<Leader>tl', 'prev': '<Leader>th'}
+  let user = get(g:, 'terminal_tabs_mappings', {})
+  for [action, command] in items(commands)
+    let keys = get(user, action, defaults[action])
+    for key in type(keys) == v:t_list ? keys : [keys]
+      " Default keys never replace a mapping the user already has
+      if !empty(key) && (has_key(user, action) || empty(maparg(key, 'n')))
+        execute 'nnoremap <silent>' key '<Cmd>' . command . '<CR>'
+      endif
+    endfor
+  endfor
+endfunction
+
+if !get(g:, 'terminal_tabs_no_mappings', 0)
+  call s:map_keys()
+endif

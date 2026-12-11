@@ -1,0 +1,64 @@
+# vim-terminal-tabs
+
+Tabs for [vim-floaterm](https://github.com/voldikss/vim-floaterm) terminals: the terminal window's status line lists all terminals, the current one highlighted, and a few mappings create, close and switch them.
+
+```
+ term1  term2  term3
+```
+
+## Requirements
+
+- Vim 8.2.1978+ or Neovim 0.5+
+- vim-floaterm with a split window: `let g:floaterm_wintype = 'split'` (floating windows have no status line)
+
+## Installation
+
+[vim-plug](https://github.com/junegunn/vim-plug):
+
+```vim
+Plug 'voldikss/vim-floaterm'
+Plug 'vlds1/vim-terminal-tabs'
+```
+
+Native packages:
+
+```sh
+git clone https://github.com/vlds1/vim-terminal-tabs ~/.vim/pack/plugins/start/vim-terminal-tabs
+vim -u NONE -c 'helptags ~/.vim/pack/plugins/start/vim-terminal-tabs/doc' -c q
+```
+
+To turn the plugin off, remove it: terminals work as before.
+
+## Usage
+
+| Keys | Command | Action |
+|---|---|---|
+| `<leader>tn` | `:TerminalTabNew` | open a new terminal in place of the visible one |
+| `<leader>tx` | `:TerminalTabClose` | close the current terminal, show another one in its place |
+| `<leader>tl` | `:TerminalTabNext` | next terminal |
+| `<leader>th` | `:TerminalTabPrev` | previous terminal |
+
+The mappings work in normal mode; in a terminal, press `<C-\><C-n>` first. New terminals get the first free name of `term1`, `term2`, …, so `:FloatermToggle term2` reaches the second one.
+
+## Configuration
+
+```vim
+" Keys per action: a string, a list, or '' for none; actions left out keep the defaults
+let g:terminal_tabs_mappings = {'new': ['<Leader>tn', '<F5>'], 'close': ''}
+
+" No mappings at all
+let g:terminal_tabs_no_mappings = 1
+
+" Colors; by default they link to TabLineSel, TabLine and TabLineFill
+highlight TerminalTabSel guifg=#282828 guibg=#83a598 gui=bold
+highlight TerminalTab guifg=#a89984 guibg=#3c3836
+highlight TerminalTabFill guibg=#3c3836
+```
+
+The plugin excludes the floaterm filetype from vim-airline, which would otherwise replace the tabs. With another status-line plugin, exclude the floaterm filetype there.
+
+Full reference: `:help terminal-tabs`.
+
+## License
+
+[MIT](LICENSE)

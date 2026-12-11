@@ -1,0 +1,96 @@
+*terminal-tabs.txt*  Tabs for vim-floaterm terminals
+
+Author:  vlds1 <https://github.com/vlds1/vim-terminal-tabs>
+License: MIT
+
+==============================================================================
+CONTENTS                                              *terminal-tabs-contents*
+
+  1. Introduction .......................... |terminal-tabs-introduction|
+  2. Commands .............................. |terminal-tabs-commands|
+  3. Mappings .............................. |terminal-tabs-mappings|
+  4. Options ............................... |terminal-tabs-options|
+  5. Highlights ............................ |terminal-tabs-highlights|
+
+==============================================================================
+1. Introduction                         *terminal-tabs* *terminal-tabs-introduction*
+
+The status line of the vim-floaterm terminal window lists all terminals, the
+current one highlighted:
+>
+	 term1  term2  term3
+<
+Requires vim-floaterm (https://github.com/voldikss/vim-floaterm) and
+Vim 8.2.1978+ or Neovim 0.5+.
+
+Floating windows have no status line, so the tabs show only with a split
+window: >
+	let g:floaterm_wintype = 'split'
+<
+The plugin excludes the floaterm filetype from vim-airline. If another
+status-line plugin replaces the terminal's status line, exclude the floaterm
+filetype in that plugin.
+
+==============================================================================
+2. Commands                                           *terminal-tabs-commands*
+
+                                                             *:TerminalTabNew*
+:TerminalTabNew		Open a new terminal in place of the visible one. It
+			gets the first free name of term1, term2, ..., so
+			`:FloatermToggle term2` reaches the second terminal.
+
+                                                           *:TerminalTabClose*
+:TerminalTabClose	Close the current terminal. If it was on screen,
+			another terminal is shown in its place.
+
+                                                            *:TerminalTabNext*
+:TerminalTabNext	Show the next terminal.
+
+                                                            *:TerminalTabPrev*
+:TerminalTabPrev	Show the previous terminal.
+
+==============================================================================
+3. Mappings                                           *terminal-tabs-mappings*
+
+Normal mode mappings; in a terminal, switch to Normal mode first
+(CTRL-\ CTRL-N).
+
+	<Leader>tn	|:TerminalTabNew|
+	<Leader>tx	|:TerminalTabClose|
+	<Leader>tl	|:TerminalTabNext|
+	<Leader>th	|:TerminalTabPrev|
+
+A default mapping is skipped if its keys are already mapped. To choose the
+keys, see |g:terminal_tabs_mappings|.
+
+==============================================================================
+4. Options                                             *terminal-tabs-options*
+
+                                                     *g:terminal_tabs_mappings*
+g:terminal_tabs_mappings
+	Keys for the actions "new", "close", "next" and "prev": a string, a
+	list of strings for several keys, or an empty string for none. Actions
+	left out keep the default keys. Example: >
+		let g:terminal_tabs_mappings = {
+		      \ 'new': ['<Leader>tn', '<F5>'],
+		      \ 'close': '',
+		      \ }
+<
+	Default: {}
+
+                                                  *g:terminal_tabs_no_mappings*
+g:terminal_tabs_no_mappings
+	Set to 1 to create no mappings at all; map the commands yourself.
+	Default: 0
+
+==============================================================================
+5. Highlights                                       *terminal-tabs-highlights*
+
+	*hl-TerminalTabSel*	the current terminal; links to |hl-TabLineSel|
+	*hl-TerminalTab*	other terminals; links to |hl-TabLine|
+	*hl-TerminalTabFill*	the rest of the line; links to |hl-TabLineFill|
+
+Example: >
+	highlight TerminalTabSel guifg=#282828 guibg=#83a598 gui=bold
+<
+ vim:tw=78:ts=8:noet:ft=help:norl:
