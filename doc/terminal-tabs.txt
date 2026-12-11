@@ -49,6 +49,13 @@ filetype in that plugin.
                                                             *:TerminalTabPrev*
 :TerminalTabPrev	Show the previous terminal.
 
+                                                          *:TerminalTabRename*
+:TerminalTabRename [name]
+			Rename the terminal on screen, or the last used one if
+			none is on screen. Without [name], ask for it. Names
+			must be unique and may contain spaces. A renamed
+			terminal is no longer reached by its termN name.
+
 ==============================================================================
 3. Mappings                                           *terminal-tabs-mappings*
 
@@ -59,6 +66,7 @@ Normal mode mappings; in a terminal, switch to Normal mode first
 	<Leader>tx	|:TerminalTabClose|
 	<Leader>tl	|:TerminalTabNext|
 	<Leader>th	|:TerminalTabPrev|
+	<Leader>tr	|:TerminalTabRename|
 
 A default mapping is skipped if its keys are already mapped. To choose the
 keys, see |g:terminal_tabs_mappings|. Terminal mode has no mappings by
@@ -69,7 +77,8 @@ default; see |g:terminal_tabs_terminal_mappings|.
 
                                                      *g:terminal_tabs_mappings*
 g:terminal_tabs_mappings
-	Keys for the actions "new", "close", "next" and "prev": a string, a
+	Keys for the actions "new", "close", "next", "prev" and "rename": a
+	string, a
 	list of strings for several keys, or an empty string for none. Actions
 	left out keep the default keys. Example: >
 		let g:terminal_tabs_mappings = {
@@ -86,12 +95,12 @@ g:terminal_tabs_terminal_mappings
 	reach the shell. Example with Alt keys: >
 		let g:terminal_tabs_terminal_mappings = {
 		      \ 'new': '<M-n>', 'close': '<M-x>',
-		      \ 'next': '<M-l>', 'prev': '<M-h>',
+		      \ 'next': '<M-l>', 'prev': '<M-h>', 'rename': '<M-r>',
 		      \ }
 <
 	Many terminals send Alt+key as Esc followed by the key. Vim then
 	needs to be told about each Alt key (Neovim does not): >
-		execute "set <M-n>=\en <M-x>=\ex <M-l>=\el <M-h>=\eh"
+		execute "set <M-n>=\en <M-x>=\ex <M-l>=\el <M-h>=\eh <M-r>=\er"
 <
 	Default: {}
 

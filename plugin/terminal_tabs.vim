@@ -17,6 +17,7 @@ command! -bar TerminalTabNew   call terminal_tabs#new()
 command! -bar TerminalTabClose call terminal_tabs#close()
 command! -bar TerminalTabNext  call terminal_tabs#next()
 command! -bar TerminalTabPrev  call terminal_tabs#prev()
+command! -nargs=? TerminalTabRename call terminal_tabs#rename(<q-args>)
 
 function! s:highlights() abort
   highlight default link TerminalTabSel  TabLineSel
@@ -38,7 +39,7 @@ augroup terminal_tabs
 augroup END
 
 function! s:map_keys(mode, user, defaults) abort
-  let commands = {'new': 'TerminalTabNew', 'close': 'TerminalTabClose', 'next': 'TerminalTabNext', 'prev': 'TerminalTabPrev'}
+  let commands = {'new': 'TerminalTabNew', 'close': 'TerminalTabClose', 'next': 'TerminalTabNext', 'prev': 'TerminalTabPrev', 'rename': 'TerminalTabRename'}
   for [action, command] in items(commands)
     let keys = get(a:user, action, get(a:defaults, action, ''))
     for key in type(keys) == v:t_list ? keys : [keys]
@@ -52,7 +53,7 @@ endfunction
 
 if !get(g:, 'terminal_tabs_no_mappings', 0)
   call s:map_keys('n', get(g:, 'terminal_tabs_mappings', {}),
-        \ {'new': '<Leader>tn', 'close': '<Leader>tx', 'next': '<Leader>tl', 'prev': '<Leader>th'})
+        \ {'new': '<Leader>tn', 'close': '<Leader>tx', 'next': '<Leader>tl', 'prev': '<Leader>th', 'rename': '<Leader>tr'})
   " No defaults in Terminal mode: any key taken there is lost to the shell
   call s:map_keys('t', get(g:, 'terminal_tabs_terminal_mappings', {}), {})
 endif

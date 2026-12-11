@@ -39,6 +39,43 @@ function! terminal_tabs#close() abort
   endif
 endfunction
 
+" Rename the terminal on screen (or the last used one); without a name, ask for it
+function! terminal_tabs#rename(name) abort
+  if !s:has_floaterm()
+    return
+  endif
+  let bufnr = s:target()
+  if bufnr <= 0
+    call s:error('no terminal to rename')
+    return
+  endif
+  let old = getbufvar(bufnr, 'floaterm_name', '')
+  let name = a:name
+  if empty(name)
+    let name = input('Rename ' . (empty(old) ? bufnr : old) . ' to: ')
+    redraw
+  endif
+  let name = trim(name)
+  if empty(name) || name ==# old
+    return
+  endif
+  " floaterm finds terminals by name, so names must stay unique
+  if floaterm#terminal#get_bufnr(name) > 0
+    call s:error('a terminal named "' . name . '" already exists')
+    return
+  endif
+  call floaterm#config#set(bufnr, 'name', name)
+  redrawstatus!
+endfunction
+
+function! s:target() abort
+  if &filetype ==# 'floaterm'
+    return bufnr('%')
+  endif
+  let shown = filter(map(range(1, winnr('$')), 'winbufnr(v:val)'), 'getbufvar(v:val, "&filetype") ==# "floaterm"')
+  return empty(shown) ? floaterm#buflist#curr() : shown[0]
+endfunction
+
 function! terminal_tabs#next() abort
   call s:switch('FloatermNext')
 endfunction
@@ -66,8 +103,12 @@ function! s:has_floaterm() abort
   if exists(':FloatermNew') == 2
     return 1
   endif
-  echohl ErrorMsg
-  echomsg 'vim-terminal-tabs: vim-floaterm is not installed'
-  echohl None
+  call s:error('vim-floaterm is not installed')
   return 0
+endfunction
+
+function! s:error(message) abort
+  echohl ErrorMsg
+  echomsg 'vim-terminal-tabs: ' . a:message
+  echohl None
 endfunction
