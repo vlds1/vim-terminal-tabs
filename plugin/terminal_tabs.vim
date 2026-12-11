@@ -37,21 +37,22 @@ augroup terminal_tabs
   autocmd ColorScheme * call s:highlights()
 augroup END
 
-function! s:map_keys() abort
+function! s:map_keys(mode, user, defaults) abort
   let commands = {'new': 'TerminalTabNew', 'close': 'TerminalTabClose', 'next': 'TerminalTabNext', 'prev': 'TerminalTabPrev'}
-  let defaults = {'new': '<Leader>tn', 'close': '<Leader>tx', 'next': '<Leader>tl', 'prev': '<Leader>th'}
-  let user = get(g:, 'terminal_tabs_mappings', {})
   for [action, command] in items(commands)
-    let keys = get(user, action, defaults[action])
+    let keys = get(a:user, action, get(a:defaults, action, ''))
     for key in type(keys) == v:t_list ? keys : [keys]
       " Default keys never replace a mapping the user already has
-      if !empty(key) && (has_key(user, action) || empty(maparg(key, 'n')))
-        execute 'nnoremap <silent>' key '<Cmd>' . command . '<CR>'
+      if !empty(key) && (has_key(a:user, action) || empty(maparg(key, a:mode)))
+        execute a:mode . 'noremap <silent>' key '<Cmd>' . command . '<CR>'
       endif
     endfor
   endfor
 endfunction
 
 if !get(g:, 'terminal_tabs_no_mappings', 0)
-  call s:map_keys()
+  call s:map_keys('n', get(g:, 'terminal_tabs_mappings', {}),
+        \ {'new': '<Leader>tn', 'close': '<Leader>tx', 'next': '<Leader>tl', 'prev': '<Leader>th'})
+  " No defaults in Terminal mode: any key taken there is lost to the shell
+  call s:map_keys('t', get(g:, 'terminal_tabs_terminal_mappings', {}), {})
 endif

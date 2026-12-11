@@ -38,13 +38,18 @@ To turn the plugin off, remove it: terminals work as before.
 | `<leader>tl` | `:TerminalTabNext` | next terminal |
 | `<leader>th` | `:TerminalTabPrev` | previous terminal |
 
-The mappings work in normal mode; in a terminal, press `<C-\><C-n>` first. New terminals get the first free name of `term1`, `term2`, …, so `:FloatermToggle term2` reaches the second one.
+The mappings work in normal mode; in a terminal, press `<C-\><C-n>` first, or set keys for terminal mode (see below). New terminals get the first free name of `term1`, `term2`, …, so `:FloatermToggle term2` reaches the second one.
 
 ## Configuration
 
 ```vim
 " Keys per action: a string, a list, or '' for none; actions left out keep the defaults
 let g:terminal_tabs_mappings = {'new': ['<Leader>tn', '<F5>'], 'close': ''}
+
+" Keys in terminal mode, same format; none by default, since keys taken there no longer reach the shell
+let g:terminal_tabs_terminal_mappings = {'new': '<M-n>', 'close': '<M-x>', 'next': '<M-l>', 'prev': '<M-h>'}
+" Vim only, for terminals that send Alt+key as Esc followed by the key (most do)
+execute "set <M-n>=\en <M-x>=\ex <M-l>=\el <M-h>=\eh"
 
 " No mappings at all
 let g:terminal_tabs_no_mappings = 1

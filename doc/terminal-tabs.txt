@@ -61,7 +61,8 @@ Normal mode mappings; in a terminal, switch to Normal mode first
 	<Leader>th	|:TerminalTabPrev|
 
 A default mapping is skipped if its keys are already mapped. To choose the
-keys, see |g:terminal_tabs_mappings|.
+keys, see |g:terminal_tabs_mappings|. Terminal mode has no mappings by
+default; see |g:terminal_tabs_terminal_mappings|.
 
 ==============================================================================
 4. Options                                             *terminal-tabs-options*
@@ -75,6 +76,22 @@ g:terminal_tabs_mappings
 		      \ 'new': ['<Leader>tn', '<F5>'],
 		      \ 'close': '',
 		      \ }
+<
+	Default: {}
+
+                                            *g:terminal_tabs_terminal_mappings*
+g:terminal_tabs_terminal_mappings
+	Keys for the same actions in Terminal mode, in the same format, so
+	they work without leaving the terminal. Keys taken here no longer
+	reach the shell. Example with Alt keys: >
+		let g:terminal_tabs_terminal_mappings = {
+		      \ 'new': '<M-n>', 'close': '<M-x>',
+		      \ 'next': '<M-l>', 'prev': '<M-h>',
+		      \ }
+<
+	Many terminals send Alt+key as Esc followed by the key. Vim then
+	needs to be told about each Alt key (Neovim does not): >
+		execute "set <M-n>=\en <M-x>=\ex <M-l>=\el <M-h>=\eh"
 <
 	Default: {}
 
