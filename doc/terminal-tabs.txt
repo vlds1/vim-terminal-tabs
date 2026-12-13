@@ -66,6 +66,11 @@ filetype in that plugin.
 			must be unique and may contain spaces. A renamed
 			terminal is no longer reached by its termN name.
 
+Commands that show a terminal in place of the one the cursor is in keep the
+mode: from Terminal mode the terminal shown is in Terminal mode, from Normal
+mode in Normal mode. When the cursor is not in a terminal,
+|g:floaterm_autoinsert| decides.
+
 ==============================================================================
 3. Mappings                                           *terminal-tabs-mappings*
 

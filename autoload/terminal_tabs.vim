@@ -51,7 +51,7 @@ function! terminal_tabs#toggle(count) abort
   if target == bufnr('%')
     execute target . 'FloatermHide'
   else
-    call s:show(target)
+    call s:show(target, s:mode())
   endif
 endfunction
 
@@ -79,11 +79,12 @@ function! terminal_tabs#close() abort
     return
   endif
   let was_shown = bufwinnr(target) > 0
+  let mode = s:mode()
   let i = index(floaterm#buflist#gather(), target)
   execute target . 'FloatermKill'
   let rest = floaterm#buflist#gather()
   if was_shown && !empty(rest)
-    call s:show(rest[max([0, min([i, len(rest) - 1])])])
+    call s:show(rest[max([0, min([i, len(rest) - 1])])], mode)
   endif
 endfunction
 
@@ -134,7 +135,7 @@ function! s:step(offset) abort
     return
   endif
   let i = max([0, index(terminals, s:current())])
-  call s:show(terminals[(i + a:offset + len(terminals)) % len(terminals)])
+  call s:show(terminals[(i + a:offset + len(terminals)) % len(terminals)], s:mode())
 endfunction
 
 " The current terminal: the one on screen, otherwise the one shown last
@@ -161,14 +162,33 @@ function! s:hide_shown() abort
   endif
 endfunction
 
-" Show a terminal in place of the one on screen, so that terminals never stack
-function! s:show(bufnr) abort
+" The mode of the terminal window the cursor is in, as floaterm's autoinsert value: '' outside a terminal
+function! s:mode() abort
+  if &filetype !=# 'floaterm'
+    return ''
+  endif
+  return mode() ==# 't' ? 'always' : 'never'
+endfunction
+
+" Show a terminal in place of the one on screen, so that terminals never stack. Switching from
+" a terminal keeps its mode (autoinsert from s:mode()); otherwise floaterm's autoinsert decides
+function! s:show(bufnr, autoinsert) abort
   if bufwinnr(a:bufnr) > 0
     execute bufwinnr(a:bufnr) . 'wincmd w'
     return
   endif
   call s:hide_shown()
-  execute a:bufnr . 'FloatermShow'
+  if empty(a:autoinsert)
+    execute a:bufnr . 'FloatermShow'
+    return
+  endif
+  let saved = floaterm#config#get(a:bufnr, 'autoinsert')
+  call floaterm#config#set(a:bufnr, 'autoinsert', a:autoinsert)
+  try
+    execute a:bufnr . 'FloatermShow'
+  finally
+    call floaterm#config#set(a:bufnr, 'autoinsert', saved)
+  endtry
 endfunction
 
 function! s:has_floaterm() abort
