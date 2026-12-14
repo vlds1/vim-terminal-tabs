@@ -49,7 +49,7 @@ function! terminal_tabs#toggle(count) abort
     let target = s:current()
   endif
   if target == bufnr('%')
-    execute target . 'FloatermHide'
+    call s:hide_shown()
   else
     call s:show(target, s:mode())
   endif
@@ -80,8 +80,10 @@ function! terminal_tabs#close() abort
   endif
   let was_shown = bufwinnr(target) > 0
   let mode = s:mode()
+  let back = s:back()
   let i = index(floaterm#buflist#gather(), target)
   execute target . 'FloatermKill'
+  call win_gotoid(back)
   let rest = floaterm#buflist#gather()
   if was_shown && !empty(rest)
     call s:show(rest[max([0, min([i, len(rest) - 1])])], mode)
@@ -158,8 +160,17 @@ endfunction
 function! s:hide_shown() abort
   let shown = s:shown()
   if shown > 0
+    let back = s:back()
     execute shown . 'FloatermHide'
+    call win_gotoid(back)
   endif
+endfunction
+
+" The window to return to when the terminal on screen goes away: the one the cursor came from to the
+" terminal (recorded on WinLeave). Left to itself, Vim moves the cursor to the leftmost window above,
+" often a file tree. The previous window (wincmd p) can't be trusted: plugins hop through windows
+function! s:back() abort
+  return &filetype ==# 'floaterm' ? get(t:, 'terminal_tabs_origin', 0) : win_getid()
 endfunction
 
 " The mode of the terminal window the cursor is in, as floaterm's autoinsert value: '' outside a terminal

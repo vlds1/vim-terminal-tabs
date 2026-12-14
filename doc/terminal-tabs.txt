@@ -42,7 +42,8 @@ filetype in that plugin.
 			count typed before a mapped key, show termN instead,
 			opening it if needed. Map it in place of
 			:FloatermToggle; it has no default key, see
-			|g:terminal_tabs_mappings|.
+			|g:terminal_tabs_mappings|. Hiding the terminal puts
+			the cursor back in the window it came from.
 
                                                              *:TerminalTabNew*
 :TerminalTabNew		Open a new terminal in place of the visible one. It
@@ -51,7 +52,8 @@ filetype in that plugin.
 
                                                            *:TerminalTabClose*
 :TerminalTabClose	Close the current terminal. If it was on screen, the
-			tab next to it is shown in its place.
+			tab next to it is shown in its place; after the last
+			one the cursor goes back to the window it came from.
 
                                                             *:TerminalTabNext*
 :TerminalTabNext	Show the next terminal.

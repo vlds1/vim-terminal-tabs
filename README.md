@@ -52,6 +52,8 @@ The `<leader>` keys work in normal mode. Inside a terminal, keys go to the shell
 
 Switching from one terminal to another keeps the mode: from Terminal mode the next terminal is in Terminal mode, from Normal mode in Normal mode. When the cursor is not in a terminal, vim-floaterm's `g:floaterm_autoinsert` decides.
 
+When the terminal is hidden or its last tab is closed, the cursor goes back to the window it came from, not to whichever window Vim picks (often a file tree on the left).
+
 ## Configuration
 
 ```vim
