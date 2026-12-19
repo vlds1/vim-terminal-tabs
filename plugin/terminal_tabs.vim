@@ -19,6 +19,7 @@ command! -bar TerminalTabClose call terminal_tabs#close()
 command! -bar TerminalTabNext  call terminal_tabs#next()
 command! -bar TerminalTabPrev  call terminal_tabs#prev()
 command! -nargs=? TerminalTabRename call terminal_tabs#rename(<q-args>)
+command! -bar -nargs=? -complete=custom,terminal_tabs#complete TerminalTabs call terminal_tabs#switch(<q-args>)
 
 function! s:highlights() abort
   highlight default link TerminalTabSel  TabLineSel
@@ -30,8 +31,9 @@ call s:highlights()
 " vim-airline would otherwise take over the terminal's status line: its exclude list checks only the
 " current window. A status line function returning -1 makes airline skip a window; it must run before
 " airline's own terminal extension. airline fills its inactive list from the second name when it loads.
+" With the tabs off, airline gets the terminal's status line back, as without this plugin.
 function! s:airline_skip(builder, context) abort
-  return getbufvar(a:context.bufnr, '&filetype') ==# 'floaterm' ? -1 : 0
+  return getbufvar(a:context.bufnr, '&filetype') ==# 'floaterm' && get(g:, 'terminal_tabs_enabled', 1) ? -1 : 0
 endfunction
 for s:name in ['airline_statusline_funcrefs', 'airline_inactive_statusline_funcrefs', 'airline_inactive_funcrefs']
   let g:{s:name} = get(g:, s:name, [])
@@ -67,7 +69,7 @@ endif
 
 function! s:map_keys(mode, user, defaults, ...) abort
   let buffer = a:0 && a:1 ? '<buffer>' : ''
-  let commands = {'toggle': 'TerminalTabToggle', 'new': 'TerminalTabNew', 'close': 'TerminalTabClose', 'next': 'TerminalTabNext', 'prev': 'TerminalTabPrev', 'rename': 'TerminalTabRename'}
+  let commands = {'toggle': 'TerminalTabToggle', 'new': 'TerminalTabNew', 'close': 'TerminalTabClose', 'next': 'TerminalTabNext', 'prev': 'TerminalTabPrev', 'rename': 'TerminalTabRename', 'tabs': 'TerminalTabs'}
   for [action, command] in items(commands)
     let keys = get(a:user, action, get(a:defaults, action, ''))
     for key in type(keys) == v:t_list ? keys : [keys]
@@ -81,7 +83,7 @@ endfunction
 
 if !get(g:, 'terminal_tabs_no_mappings', 0)
   call s:map_keys('n', get(g:, 'terminal_tabs_mappings', {}),
-        \ {'new': '<Leader>tn', 'close': '<Leader>tx', 'next': '<Leader>tl', 'prev': '<Leader>th', 'rename': '<Leader>tr'})
+        \ {'new': '<Leader>tn', 'close': '<Leader>tx', 'next': '<Leader>tl', 'prev': '<Leader>th', 'rename': '<Leader>tr', 'tabs': '<Leader>tt'})
   " No defaults in Terminal mode: any key taken there is lost to the shell
   call s:map_keys('t', get(g:, 'terminal_tabs_terminal_mappings', {}), {})
 endif

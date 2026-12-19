@@ -29,9 +29,9 @@ Floating windows have no status line, so the tabs show only with a split
 window: >
 	let g:floaterm_wintype = 'split'
 <
-vim-airline is told to leave the terminal's status line alone. If another
-status-line plugin replaces the terminal's status line, exclude the floaterm
-filetype in that plugin.
+While the tabs are on, vim-airline is told to leave the terminal's status
+line alone. If another status-line plugin replaces the terminal's status
+line, exclude the floaterm filetype in that plugin.
 
 ==============================================================================
 2. Commands                                           *terminal-tabs-commands*
@@ -68,6 +68,18 @@ filetype in that plugin.
 			must be unique and may contain spaces. A renamed
 			terminal is no longer reached by its termN name.
 
+                                                               *:TerminalTabs*
+:TerminalTabs [on|off]	Turn the tabs on or off; without an argument, the
+			other way round. With the tabs off there is one
+			terminal, as with vim-floaterm alone: the status line
+			is the usual one, |:TerminalTabToggle| hides and shows
+			that terminal and ignores a count, and
+			|:TerminalTabNew|, |:TerminalTabNext|,
+			|:TerminalTabPrev| and |:TerminalTabRename| do
+			nothing. Terminals already open stay and come back as
+			tabs when the tabs are turned on. See also
+			|g:terminal_tabs_enabled|.
+
 Commands that show a terminal in place of the one the cursor is in keep the
 mode: from Terminal mode the terminal shown is in Terminal mode, from Normal
 mode in Normal mode. When the cursor is not in a terminal,
@@ -85,6 +97,7 @@ Alt+l, Alt+h and Alt+r, see |g:terminal_tabs_terminal_mappings|.
 	<Leader>tl	|:TerminalTabNext|
 	<Leader>th	|:TerminalTabPrev|
 	<Leader>tr	|:TerminalTabRename|
+	<Leader>tt	|:TerminalTabs|
 
 A default mapping is skipped if its keys are already mapped. To choose the
 keys, see |g:terminal_tabs_mappings|. Terminal mode has no mappings by
@@ -95,10 +108,10 @@ default; see |g:terminal_tabs_terminal_mappings|.
 
                                                      *g:terminal_tabs_mappings*
 g:terminal_tabs_mappings
-	Keys for the actions "toggle", "new", "close", "next", "prev" and
-	"rename": a string, a
-	list of strings for several keys, or an empty string for none. Actions
-	left out keep the default keys. Example: >
+	Keys for the actions "toggle", "new", "close", "next", "prev",
+	"rename" and "tabs" (|:TerminalTabs|): a string, a list of strings
+	for several keys, or an empty string for none. Actions left out keep
+	the default keys. Example: >
 		let g:terminal_tabs_mappings = {
 		      \ 'toggle': '<C-\>',
 		      \ 'new': ['<Leader>tn', '<F5>'],
@@ -130,6 +143,11 @@ g:terminal_tabs_terminal_mappings
 		tnoremap <C-n> <C-\><C-n>
 <
 	Default: {}
+
+                                                      *g:terminal_tabs_enabled*
+g:terminal_tabs_enabled
+	Set to 0 to start with the tabs off. |:TerminalTabs| changes it.
+	Default: 1
 
                                                   *g:terminal_tabs_no_mappings*
 g:terminal_tabs_no_mappings

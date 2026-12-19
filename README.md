@@ -45,6 +45,7 @@ To turn the plugin off, remove its line and settings: vim-floaterm terminals wor
 | `<leader>tl` | `Alt+l` | `:TerminalTabNext` | next terminal |
 | `<leader>th` | `Alt+h` | `:TerminalTabPrev` | previous terminal |
 | `<leader>tr` | `Alt+r` | `:TerminalTabRename [name]` | rename the terminal on screen; without a name, asks for it |
+| `<leader>tt` | — | `:TerminalTabs [on\|off]` | turn the tabs off, or on again |
 
 The `<leader>` keys work in normal mode. Inside a terminal, keys go to the shell: leave Terminal mode first (`<C-\><C-n>`), or turn on the Alt keys from the second column, which are off by default (see [Configuration](#configuration)). On macOS, Alt is Option: enable "Use Option as Meta key" in Terminal or "Option key: Esc+" in iTerm2.
 
@@ -53,6 +54,8 @@ The `<leader>` keys work in normal mode. Inside a terminal, keys go to the shell
 Switching from one terminal to another keeps the mode: from Terminal mode the next terminal is in Terminal mode, from Normal mode in Normal mode. When the cursor is not in a terminal, vim-floaterm's `g:floaterm_autoinsert` decides.
 
 When the terminal is hidden or its last tab is closed, the cursor goes back to the window it came from, not to whichever window Vim picks (often a file tree on the left).
+
+With the tabs off there is one terminal, as with vim-floaterm alone: the status line is the usual one, `:TerminalTabToggle` hides and shows that terminal and ignores a count, and the keys for new, next, previous and rename do nothing. Terminals already open stay and come back as tabs when the tabs are turned on. The mode and the cursor are kept as with the tabs on.
 
 ## Configuration
 
@@ -71,13 +74,16 @@ tnoremap <C-n> <C-\><C-n>
 " No mappings at all
 let g:terminal_tabs_no_mappings = 1
 
+" Start with the tabs off; :TerminalTabs turns them on
+let g:terminal_tabs_enabled = 0
+
 " Colors; by default they link to TabLineSel, TabLine and TabLineFill
 highlight TerminalTabSel guifg=#282828 guibg=#83a598 gui=bold
 highlight TerminalTab guifg=#a89984 guibg=#3c3836
 highlight TerminalTabFill guibg=#3c3836
 ```
 
-vim-airline is told to leave the terminal's status line alone, which it would otherwise replace with its own. With another status-line plugin, exclude the floaterm filetype there.
+While the tabs are on, vim-airline is told to leave the terminal's status line alone, which it would otherwise replace with its own. With another status-line plugin, exclude the floaterm filetype there.
 
 Full reference: `:help terminal-tabs`.
 

@@ -4,7 +4,52 @@
 
 function! terminal_tabs#on_open() abort
   call s:make_current(bufnr('%'))
-  setlocal statusline=%!terminal_tabs#statusline()
+  call s:set_statusline(win_getid())
+endfunction
+
+" Turn the tabs on or off; without an argument, the other way round. Off leaves one terminal, as with
+" vim-floaterm alone; terminals already open stay and come back as tabs when they are turned on
+function! terminal_tabs#switch(arg) abort
+  if a:arg !~# '^\%(on\|off\)\=$'
+    call s:error('expected on or off, got "' . a:arg . '"')
+    return
+  endif
+  let g:terminal_tabs_enabled = empty(a:arg) ? !s:enabled() : a:arg ==# 'on'
+  for win in getwininfo()
+    if getbufvar(win.bufnr, '&filetype') ==# 'floaterm'
+      call s:set_statusline(win.winid)
+    endif
+  endfor
+  if exists('*airline#update_statusline')
+    call airline#update_statusline()
+  endif
+  echo 'Terminal tabs ' . (s:enabled() ? 'on' : 'off')
+endfunction
+
+function! terminal_tabs#complete(...) abort
+  return "on\noff"
+endfunction
+
+function! s:enabled() abort
+  return get(g:, 'terminal_tabs_enabled', 1)
+endfunction
+
+" Actions that only make sense with several terminals do nothing while the tabs are off
+function! s:off() abort
+  if s:enabled()
+    return 0
+  endif
+  echo 'Terminal tabs are off: :TerminalTabs turns them on'
+  return 1
+endfunction
+
+" With the tabs off, the window gets back its own status line (vim-airline's, or the global one)
+function! s:set_statusline(winid) abort
+  if s:enabled()
+    call win_execute(a:winid, 'setlocal statusline=%!terminal_tabs#statusline()')
+  elseif getwinvar(a:winid, '&statusline') ==# '%!terminal_tabs#statusline()'
+    call win_execute(a:winid, 'let &l:statusline = ""')
+  endif
 endfunction
 
 " floaterm adds new terminals right after its current one, but only its own commands move that
@@ -34,7 +79,7 @@ function! terminal_tabs#toggle(count) abort
   if !s:has_floaterm()
     return
   endif
-  let n = a:count > 0 ? a:count : v:count
+  let n = !s:enabled() ? 0 : a:count > 0 ? a:count : v:count
   if n > 0
     let target = floaterm#terminal#get_bufnr('term' . n)
     if target <= 0
@@ -43,7 +88,7 @@ function! terminal_tabs#toggle(count) abort
       return
     endif
   elseif empty(floaterm#buflist#gather())
-    call terminal_tabs#new()
+    call s:open_new()
     return
   else
     let target = s:current()
@@ -57,9 +102,12 @@ endfunction
 
 " New terminals get the first free name termN, so a count of N reaches them
 function! terminal_tabs#new() abort
-  if !s:has_floaterm()
-    return
+  if s:has_floaterm() && !s:off()
+    call s:open_new()
   endif
+endfunction
+
+function! s:open_new() abort
   let names = map(floaterm#buflist#gather(), {_, bufnr -> getbufvar(bufnr, 'floaterm_name', '')})
   let n = 1
   while index(names, 'term' . n) >= 0
@@ -85,14 +133,14 @@ function! terminal_tabs#close() abort
   execute target . 'FloatermKill'
   call win_gotoid(back)
   let rest = floaterm#buflist#gather()
-  if was_shown && !empty(rest)
+  if was_shown && !empty(rest) && s:enabled()
     call s:show(rest[max([0, min([i, len(rest) - 1])])], mode)
   endif
 endfunction
 
 " Rename the current terminal; without a name, ask for it
 function! terminal_tabs#rename(name) abort
-  if !s:has_floaterm()
+  if !s:has_floaterm() || s:off()
     return
   endif
   let bufnr = s:current()
@@ -129,7 +177,7 @@ endfunction
 
 " Move along the tabs in the order they are shown
 function! s:step(offset) abort
-  if !s:has_floaterm()
+  if !s:has_floaterm() || s:off()
     return
   endif
   let terminals = floaterm#buflist#gather()
