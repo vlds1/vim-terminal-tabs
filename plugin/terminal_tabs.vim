@@ -58,6 +58,7 @@ augroup terminal_tabs
   autocmd ColorScheme * call s:highlights()
   " The window the cursor was in before a terminal, to return to when the terminal goes away
   autocmd WinLeave * if &filetype !=# 'floaterm' | let t:terminal_tabs_origin = win_getid() | endif
+  autocmd WinLeave * if &filetype ==# 'floaterm' | call terminal_tabs#on_leave() | endif
 augroup END
 
 " Plugins load in any order, so look for vim-floaterm only once Vim has started

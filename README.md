@@ -51,7 +51,7 @@ The `<leader>` keys work in normal mode. Inside a terminal, keys go to the shell
 
 `:TerminalTabToggle` has no default key: map it in place of `:FloatermToggle` (see below). A count picks a terminal by number, `2<C-\>` shows `term2`, opening it if needed; without a count the tab you were on comes back. New terminals get the first free name of `term1`, `term2`, ….
 
-Switching from one terminal to another keeps the mode: from Terminal mode the next terminal is in Terminal mode, from Normal mode in Normal mode. When the cursor is not in a terminal, vim-floaterm's `g:floaterm_autoinsert` decides.
+Each terminal comes back in the mode it was left in: hidden in Terminal mode, it shows in Terminal mode; hidden in Normal mode, in Normal mode. Switching from one terminal to another keeps the mode: from Terminal mode the next terminal is in Terminal mode, from Normal mode in Normal mode. vim-floaterm's `g:floaterm_autoinsert` decides only for a new terminal.
 
 When the terminal is hidden or its last tab is closed, the cursor goes back to the window it came from, not to whichever window Vim picks (often a file tree on the left).
 

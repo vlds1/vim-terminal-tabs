@@ -80,10 +80,11 @@ line, exclude the floaterm filetype in that plugin.
 			tabs when the tabs are turned on. See also
 			|g:terminal_tabs_enabled|.
 
-Commands that show a terminal in place of the one the cursor is in keep the
-mode: from Terminal mode the terminal shown is in Terminal mode, from Normal
-mode in Normal mode. When the cursor is not in a terminal,
-|g:floaterm_autoinsert| decides.
+Each terminal comes back in the mode it was left in: hidden in Terminal mode,
+it shows in Terminal mode; hidden in Normal mode, in Normal mode. Commands that
+show a terminal in place of the one the cursor is in keep the mode: from
+Terminal mode the terminal shown is in Terminal mode, from Normal mode in Normal
+mode. |g:floaterm_autoinsert| decides only for a new terminal.
 
 ==============================================================================
 3. Mappings                                           *terminal-tabs-mappings*

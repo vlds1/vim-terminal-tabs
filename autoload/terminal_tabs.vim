@@ -7,6 +7,11 @@ function! terminal_tabs#on_open() abort
   call s:set_statusline(win_getid())
 endfunction
 
+" A terminal comes back in the mode it was left in: floaterm's autoinsert would guess from the cursor
+function! terminal_tabs#on_leave() abort
+  call floaterm#config#set(bufnr('%'), 'autoinsert', s:mode())
+endfunction
+
 " Turn the tabs on or off; without an argument, the other way round. Off leaves one terminal, as with
 " vim-floaterm alone; terminals already open stay and come back as tabs when they are turned on
 function! terminal_tabs#switch(arg) abort
@@ -230,7 +235,7 @@ function! s:mode() abort
 endfunction
 
 " Show a terminal in place of the one on screen, so that terminals never stack. Switching from
-" a terminal keeps its mode (autoinsert from s:mode()); otherwise floaterm's autoinsert decides
+" a terminal keeps its mode (autoinsert from s:mode()); otherwise the terminal's own autoinsert decides
 function! s:show(bufnr, autoinsert) abort
   if bufwinnr(a:bufnr) > 0
     execute bufwinnr(a:bufnr) . 'wincmd w'
